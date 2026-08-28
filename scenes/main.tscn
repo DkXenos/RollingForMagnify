@@ -1,3 +1,12 @@
-[gd_scene format=3 uid="uid://ddpmdnat0xmen"]
+[gd_scene load_steps=2 format=3 uid="uid://ddpmdnat0xmen"]
 
-[node name="Node2D" type="Node2D" unique_id=509421058]
+[ext_resource type="Script" path="res://scripts/ui/Main.gd" id="1_script"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")

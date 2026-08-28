@@ -1,0 +1,347 @@
+class_name UITheme
+extends RefCounted
+
+## Shared colours and small widget factories. Everything uses Control nodes with
+## anchors and containers - no absolute pixel positions anywhere.
+
+const BG := Color("#16181d")
+const PANEL := Color("#1e2129")
+const PANEL_HI := Color("#262a34")
+const LINE := Color("#333846")
+const TEXT := Color("#d9dde5")
+const MUTED := Color("#8a91a0")
+const ACCENT := Color("#6fa8dc")
+const GOOD := Color("#7fc98a")
+const BAD := Color("#d97f7f")
+
+const PAD := 12
+
+
+static func panel_style(bg: Color = PANEL, border: Color = LINE, border_width: int = 1) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_border_width_all(border_width)
+	sb.border_color = border
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = PAD
+	sb.content_margin_right = PAD
+	sb.content_margin_top = PAD
+	sb.content_margin_bottom = PAD
+	return sb
+
+
+static func make_panel(bg: Color = PANEL, border: Color = LINE, border_width: int = 1) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", panel_style(bg, border, border_width))
+	return p
+
+
+## A panel whose border colour encodes rarity.
+static func rarity_panel(rarity: int) -> PanelContainer:
+	return make_panel(PANEL, Database.rarity_color(rarity), 2)
+
+
+static func label(text: String, size: int = 14, color: Color = TEXT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+static func heading(text: String, size: int = 22) -> Label:
+	return label(text, size, TEXT)
+
+
+static func muted(text: String, size: int = 12) -> Label:
+	return label(text, size, MUTED)
+
+
+static func button(text: String, min_width: int = 0) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size.x = min_width
+	b.focus_mode = Control.FOCUS_NONE
+	return b
+
+
+static func hsep() -> HSeparator:
+	return HSeparator.new()
+
+
+static func spacer() -> Control:
+	var c := Control.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return c
+
+
+static func vbox(separation: int = 8) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", separation)
+	return v
+
+
+static func hbox(separation: int = 8) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", separation)
+	return h
+
+
+static func scroll(child: Control) -> ScrollContainer:
+	var s := ScrollContainer.new()
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.add_child(child)
+	return s
+
+
+## Portrait for an item, falling back to a generated gradient with the name on top.
+static func item_portrait(item_id: String, px: int, subdir: String = "characters") -> Control:
+	var rarity: int = Database.item_rarity(item_id)
+	var frame := rarity_panel(rarity)
+	frame.custom_minimum_size = Vector2(px, px)
+
+	var stack := Control.new()
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	frame.add_child(stack)
+
+	var tex := TextureRect.new()
+	tex.texture = Database.item_texture(item_id, subdir)
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_SCALE
+	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	stack.add_child(tex)
+
+	# Below ~64px there is no room for a legible caption, so the tile is just the
+	# gradient and its rarity border.
+	if px >= 64:
+		var name_label := Label.new()
+		name_label.text = Database.item_name(item_id)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		name_label.clip_text = true
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_label.add_theme_font_size_override("font_size", clampi(px / 10, 10, 16))
+		name_label.add_theme_color_override("font_color", TEXT)
+		name_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+		name_label.add_theme_constant_override("shadow_outline_size", 3)
+		name_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+		stack.add_child(name_label)
+
+	return frame
+
+
+static func stars(rarity: int) -> Label:
+	return label("*".repeat(rarity), 13, Database.rarity_color(rarity))
+
+
+## A row of star glyphs sized for the reveal screen.
+static func star_row(rarity: int, size: int = 26) -> Label:
+	var l := label(" ".join(_star_glyphs(rarity)), size, Database.rarity_color(rarity))
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("shadow_outline_size", 4)
+	return l
+
+
+static func _star_glyphs(rarity: int) -> Array:
+	var out: Array = []
+	for i in rarity:
+		out.append("*")
+	return out
+
+
+## Element / weapon-type chip. Uses assets/ui/{icon_name}.png when present,
+## otherwise draws a generated coloured dot so the layout is never empty.
+static func badge(text: String, color: Color, icon_name: String = "") -> Control:
+	var chip := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0.45)
+	sb.set_border_width_all(1)
+	sb.border_color = color
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 12
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	chip.add_theme_stylebox_override("panel", sb)
+
+	var row := hbox(6)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	chip.add_child(row)
+
+	var icon: Texture2D = Database.ui_icon(icon_name) if icon_name != "" else null
+	if icon != null:
+		var tr := TextureRect.new()
+		tr.texture = icon
+		tr.custom_minimum_size = Vector2(18, 18)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(tr)
+	else:
+		var dot := _dot(color, 12)
+		row.add_child(dot)
+
+	row.add_child(label(text, 13, color))
+	return chip
+
+
+static func _dot(color: Color, px: int) -> Control:
+	var c := ColorRect.new()
+	c.color = color
+	c.custom_minimum_size = Vector2(px, px)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return c
+
+
+## Element + weapon-type chips for one item, ready to drop into a row.
+static func item_badges(item_id: String) -> Control:
+	var row := hbox(8)
+	var element: String = Database.item_element(item_id)
+	if element != "":
+		row.add_child(badge(element.capitalize(), Database.element_color(element),
+			"element_" + element))
+	var wtype: String = Database.item_weapon_type(item_id)
+	if wtype != "":
+		row.add_child(badge(wtype.capitalize(), MUTED, "weapon_" + wtype))
+	return row
+
+
+## Full-bleed splash art that fills its parent while keeping aspect.
+##
+## ART DROP-IN: assets/splash/{item_id}.png. Until that file exists this draws
+## an element-tinted gradient with the item name as a large translucent
+## wordmark, so the screen reads as finished rather than blank.
+static func splash(item_id: String) -> Control:
+	var root := Control.new()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	var has_art: bool = Database.has_splash_art(item_id)
+
+	var tr := TextureRect.new()
+	tr.texture = Database.splash_texture(item_id)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	# Real art is cropped to fill so it is never distorted. The placeholder is a
+	# plain gradient with no aspect worth preserving, and cropping a tall
+	# gradient into a wide frame would hide the dark base the caption sits on.
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if has_art else TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(tr)
+
+	if not has_art:
+		root.add_child(_wordmark(item_id))
+	return root
+
+
+## Big translucent name, centred - the stand-in for missing splash art.
+static func _wordmark(item_id: String) -> Control:
+	var centre := CenterContainer.new()
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	var col := vbox(2)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+
+	var rare: Color = Database.rarity_color(Database.item_rarity(item_id))
+	var mark := label(Database.item_name(item_id).to_upper(), 84,
+		Color(rare.r, rare.g, rare.b, 0.30))
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(mark)
+
+	var sub := label(Database.item_category(item_id).to_upper(), 16,
+		Color(1, 1, 1, 0.24))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(sub)
+
+	centre.add_child(col)
+	return centre
+
+
+## A strong gradient band occupying the bottom `coverage` fraction of the parent,
+## fading from transparent to near-opaque black. This is what guarantees caption
+## legibility over arbitrary art - do not rely on the art being dark.
+static func bottom_scrim(coverage: float = 0.5, to_alpha: float = 0.92) -> TextureRect:
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	grad.colors = PackedColorArray([
+		Color(0, 0, 0, 0.0),
+		Color(0, 0, 0, to_alpha * 0.55),
+		Color(0, 0, 0, to_alpha),
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 8
+	tex.height = 256
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.anchor_left = 0.0
+	tr.anchor_right = 1.0
+	tr.anchor_top = clampf(1.0 - coverage, 0.0, 1.0)
+	tr.anchor_bottom = 1.0
+	tr.offset_left = 0.0
+	tr.offset_right = 0.0
+	tr.offset_top = 0.0
+	tr.offset_bottom = 0.0
+	return tr
+
+
+## Banner key art for the wish screen centre.
+##
+## ART DROP-IN: assets/banners/{banner_id}.png. Without it this falls back to
+## the featured 5-star's splash (itself a placeholder until art is dropped in).
+static func banner_art(banner: BannerDef) -> Control:
+	var root := Control.new()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	var custom: Texture2D = Database.real_banner_art(banner.id)
+	if custom != null:
+		var tr := TextureRect.new()
+		tr.texture = custom
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		root.add_child(tr)
+	elif not banner.featured_5star.is_empty():
+		root.add_child(splash(banner.featured_5star[0]))
+	return root
+
+
+## Dark scrim so text stays readable over any splash art.
+static func scrim(from_alpha: float = 0.0, to_alpha: float = 0.85) -> TextureRect:
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(0, 0, 0, from_alpha), Color(0, 0, 0, to_alpha)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 8
+	tex.height = 256
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return tr
+
+
+## Big title text with a shadow, for use over art.
+static func over_art(text: String, size: int, color: Color = TEXT) -> Label:
+	var l := label(text, size, color)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("shadow_offset_x", 2)
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.add_theme_constant_override("shadow_outline_size", 5)
+	return l

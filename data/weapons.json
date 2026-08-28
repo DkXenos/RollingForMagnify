@@ -1,0 +1,29 @@
+{
+  "weapons": [
+    { "id": "wq_tidecleaver",   "name": "Tidecleaver",        "rarity": 5, "weapon_type": "sword",    "base_atk": 608, "sub_stat": "crit_rate",         "sub_value": 0.331, "standard_pool": true  },
+    { "id": "wq_emberfall",     "name": "Emberfall",          "rarity": 5, "weapon_type": "claymore", "base_atk": 741, "sub_stat": "atk_pct",           "sub_value": 0.165, "standard_pool": true  },
+    { "id": "wq_starwrit",      "name": "Starwrit Codex",     "rarity": 5, "weapon_type": "catalyst", "base_atk": 608, "sub_stat": "crit_dmg",          "sub_value": 0.662, "standard_pool": true  },
+    { "id": "wq_lancegloam",    "name": "Lancegloam",         "rarity": 5, "weapon_type": "polearm",  "base_atk": 674, "sub_stat": "energy_recharge",   "sub_value": 0.221, "standard_pool": true  },
+    { "id": "wq_hushquiver",    "name": "Hushquiver",         "rarity": 5, "weapon_type": "bow",      "base_atk": 608, "sub_stat": "crit_rate",         "sub_value": 0.331, "standard_pool": true  },
+    { "id": "wq_sablevow",      "name": "Sable Vow",          "rarity": 5, "weapon_type": "sword",    "base_atk": 542, "sub_stat": "elemental_mastery", "sub_value": 198.0, "standard_pool": false },
+    { "id": "wq_gravebloom",    "name": "Gravebloom",         "rarity": 5, "weapon_type": "polearm",  "base_atk": 608, "sub_stat": "crit_dmg",          "sub_value": 0.662, "standard_pool": false },
+    { "id": "wq_ninthhour",     "name": "The Ninth Hour",     "rarity": 5, "weapon_type": "catalyst", "base_atk": 674, "sub_stat": "hp_pct",            "sub_value": 0.331, "standard_pool": false },
+
+    { "id": "wr_brookedge",     "name": "Brookedge",          "rarity": 4, "weapon_type": "sword",    "base_atk": 454, "sub_stat": "atk_pct",           "sub_value": 0.551, "standard_pool": true },
+    { "id": "wr_cinderhaft",    "name": "Cinderhaft",         "rarity": 4, "weapon_type": "claymore", "base_atk": 510, "sub_stat": "def_pct",           "sub_value": 0.517, "standard_pool": true },
+    { "id": "wr_paleledger",    "name": "Pale Ledger",        "rarity": 4, "weapon_type": "catalyst", "base_atk": 448, "sub_stat": "hp_pct",            "sub_value": 0.413, "standard_pool": true },
+    { "id": "wr_reedspine",     "name": "Reedspine",          "rarity": 4, "weapon_type": "polearm",  "base_atk": 565, "sub_stat": "energy_recharge",   "sub_value": 0.306, "standard_pool": true },
+    { "id": "wr_longmourn",     "name": "Longmourn",          "rarity": 4, "weapon_type": "bow",      "base_atk": 448, "sub_stat": "crit_rate",         "sub_value": 0.276, "standard_pool": true },
+    { "id": "wr_glasswarden",   "name": "Glasswarden",        "rarity": 4, "weapon_type": "sword",    "base_atk": 401, "sub_stat": "elemental_mastery", "sub_value": 165.0, "standard_pool": true },
+    { "id": "wr_dunmarch",      "name": "Dunmarch",           "rarity": 4, "weapon_type": "claymore", "base_atk": 448, "sub_stat": "crit_dmg",          "sub_value": 0.551, "standard_pool": true },
+    { "id": "wr_softknell",     "name": "Softknell",          "rarity": 4, "weapon_type": "catalyst", "base_atk": 510, "sub_stat": "atk_pct",           "sub_value": 0.413, "standard_pool": true },
+    { "id": "wr_thornstave",    "name": "Thornstave",         "rarity": 4, "weapon_type": "polearm",  "base_atk": 454, "sub_stat": "def_pct",           "sub_value": 0.517, "standard_pool": true },
+    { "id": "wr_widowlark",     "name": "Widowlark",          "rarity": 4, "weapon_type": "bow",      "base_atk": 565, "sub_stat": "hp_pct",            "sub_value": 0.276, "standard_pool": true },
+
+    { "id": "wc_ironbill",      "name": "Ironbill",           "rarity": 3, "weapon_type": "sword",    "base_atk": 401, "sub_stat": "atk_pct",           "sub_value": 0.352, "standard_pool": true },
+    { "id": "wc_stumpbreaker",  "name": "Stumpbreaker",       "rarity": 3, "weapon_type": "claymore", "base_atk": 448, "sub_stat": "def_pct",           "sub_value": 0.440, "standard_pool": true },
+    { "id": "wc_chalkprimer",   "name": "Chalk Primer",       "rarity": 3, "weapon_type": "catalyst", "base_atk": 354, "sub_stat": "hp_pct",            "sub_value": 0.352, "standard_pool": true },
+    { "id": "wc_pikestraw",     "name": "Pikestraw",          "rarity": 3, "weapon_type": "polearm",  "base_atk": 401, "sub_stat": "energy_recharge",   "sub_value": 0.391, "standard_pool": true },
+    { "id": "wc_flatbough",     "name": "Flatbough",          "rarity": 3, "weapon_type": "bow",      "base_atk": 354, "sub_stat": "crit_rate",         "sub_value": 0.234, "standard_pool": true }
+  ]
+}

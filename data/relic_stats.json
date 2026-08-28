@@ -1,0 +1,82 @@
+{
+  "slots": ["flower", "plume", "sands", "goblet", "circlet"],
+
+  "stat_names": {
+    "hp_flat": "HP",
+    "atk_flat": "ATK",
+    "def_flat": "DEF",
+    "hp_pct": "HP%",
+    "atk_pct": "ATK%",
+    "def_pct": "DEF%",
+    "crit_rate": "CRIT Rate",
+    "crit_dmg": "CRIT DMG",
+    "energy_recharge": "Energy Recharge",
+    "elemental_mastery": "Elemental Mastery",
+    "healing_bonus": "Healing Bonus",
+    "elemental_dmg_bonus": "Elemental DMG Bonus",
+    "physical_dmg_bonus": "Physical DMG Bonus"
+  },
+
+  "percent_stats": [
+    "hp_pct", "atk_pct", "def_pct", "crit_rate", "crit_dmg",
+    "energy_recharge", "healing_bonus", "elemental_dmg_bonus", "physical_dmg_bonus"
+  ],
+
+  "max_level": { "4": 16, "5": 20 },
+  "level_step": 4,
+  "main_stat_base_fraction": { "4": 0.25, "5": 0.216 },
+
+  "main_stat_pools": {
+    "flower":  { "hp_flat": 1000 },
+    "plume":   { "atk_flat": 1000 },
+    "sands":   { "hp_pct": 267, "atk_pct": 266, "def_pct": 266, "energy_recharge": 100, "elemental_mastery": 101 },
+    "goblet":  { "hp_pct": 850, "atk_pct": 850, "def_pct": 800, "elemental_dmg_bonus": 1400, "physical_dmg_bonus": 500, "elemental_mastery": 250 },
+    "circlet": { "hp_pct": 1100, "atk_pct": 1100, "def_pct": 1100, "crit_rate": 500, "crit_dmg": 500, "healing_bonus": 500, "elemental_mastery": 200 }
+  },
+
+  "main_stat_max": {
+    "5": {
+      "hp_flat": 4780.0, "atk_flat": 311.0,
+      "hp_pct": 0.466, "atk_pct": 0.466, "def_pct": 0.583,
+      "crit_rate": 0.311, "crit_dmg": 0.622,
+      "energy_recharge": 0.518, "elemental_mastery": 187.0,
+      "healing_bonus": 0.359, "elemental_dmg_bonus": 0.466, "physical_dmg_bonus": 0.583
+    },
+    "4": {
+      "hp_flat": 3571.0, "atk_flat": 232.0,
+      "hp_pct": 0.349, "atk_pct": 0.349, "def_pct": 0.437,
+      "crit_rate": 0.233, "crit_dmg": 0.466,
+      "energy_recharge": 0.388, "elemental_mastery": 140.0,
+      "healing_bonus": 0.269, "elemental_dmg_bonus": 0.349, "physical_dmg_bonus": 0.437
+    }
+  },
+
+  "substat_pool": {
+    "hp_flat": 150, "atk_flat": 150, "def_flat": 150,
+    "hp_pct": 100, "atk_pct": 100, "def_pct": 100,
+    "crit_rate": 75, "crit_dmg": 75,
+    "energy_recharge": 100, "elemental_mastery": 100
+  },
+
+  "substat_max_roll": {
+    "5": {
+      "hp_flat": 298.75, "atk_flat": 19.45, "def_flat": 23.15,
+      "hp_pct": 0.0583, "atk_pct": 0.0583, "def_pct": 0.0729,
+      "crit_rate": 0.0389, "crit_dmg": 0.0777,
+      "energy_recharge": 0.0648, "elemental_mastery": 23.31
+    },
+    "4": {
+      "hp_flat": 191.0, "atk_flat": 12.45, "def_flat": 14.8,
+      "hp_pct": 0.0466, "atk_pct": 0.0466, "def_pct": 0.0583,
+      "crit_rate": 0.0311, "crit_dmg": 0.0622,
+      "energy_recharge": 0.0518, "elemental_mastery": 18.65
+    }
+  },
+
+  "roll_tiers": [0.7, 0.8, 0.9, 1.0],
+
+  "initial_substats": {
+    "5": { "3": 0.8, "4": 0.2 },
+    "4": { "2": 0.8, "3": 0.2 }
+  }
+}

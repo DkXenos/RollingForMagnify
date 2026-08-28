@@ -1,0 +1,81 @@
+{
+  "banner_types": {
+    "character": {
+      "currency": "intertwined_fate",
+      "rate5_base": 0.006,
+      "rate5_soft_start": 74,
+      "rate5_soft_step": 0.06,
+      "rate5_hard_pity": 90,
+      "rate4_base": 0.051,
+      "rate4_soft_start": 9,
+      "rate4_soft_step": 0.51,
+      "rate4_hard_pity": 10,
+      "featured5_chance": 0.5,
+      "featured4_chance": 0.5,
+      "uses_5050": true,
+      "uses_epitomized": false
+    },
+    "weapon": {
+      "currency": "intertwined_fate",
+      "rate5_base": 0.007,
+      "rate5_soft_start": 63,
+      "rate5_soft_step": 0.07,
+      "rate5_hard_pity": 80,
+      "rate4_base": 0.06,
+      "rate4_soft_start": 0,
+      "rate4_soft_step": 0.0,
+      "rate4_hard_pity": 10,
+      "featured5_chance": 0.75,
+      "featured4_chance": 0.5,
+      "uses_5050": false,
+      "uses_epitomized": true,
+      "fate_points_needed": 1
+    },
+    "standard": {
+      "currency": "acquaint_fate",
+      "rate5_base": 0.006,
+      "rate5_soft_start": 74,
+      "rate5_soft_step": 0.06,
+      "rate5_hard_pity": 90,
+      "rate4_base": 0.051,
+      "rate4_soft_start": 9,
+      "rate4_soft_step": 0.51,
+      "rate4_hard_pity": 10,
+      "featured5_chance": 0.0,
+      "featured4_chance": 0.0,
+      "uses_5050": false,
+      "uses_epitomized": false
+    }
+  },
+
+  "banners": [
+    {
+      "id": "char_event_1",
+      "name": "Tide of Quiet Bells",
+      "type": "character",
+      "featured_5star": ["sorrelune"],
+      "featured_4star": ["pellith", "brimwick", "salvane"]
+    },
+    {
+      "id": "char_event_2",
+      "name": "Ashes Held in Trust",
+      "type": "character",
+      "featured_5star": ["marrowyn"],
+      "featured_4star": ["iskander", "haldrune", "quillara"]
+    },
+    {
+      "id": "weapon_event_1",
+      "name": "Epitome of the Sable Hour",
+      "type": "weapon",
+      "featured_5star": ["wq_sablevow", "wq_gravebloom"],
+      "featured_4star": ["wr_brookedge", "wr_reedspine", "wr_longmourn", "wr_softknell", "wr_dunmarch"]
+    },
+    {
+      "id": "standard_1",
+      "name": "Wanderer's Ledger",
+      "type": "standard",
+      "featured_5star": [],
+      "featured_4star": []
+    }
+  ]
+}

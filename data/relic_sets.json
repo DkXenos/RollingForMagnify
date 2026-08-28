@@ -1,0 +1,39 @@
+{
+  "sets": [
+    {
+      "id": "emberwake_choir",
+      "name": "Emberwake Choir",
+      "rarities": [4, 5],
+      "bonus_2pc": { "type": "stat", "stat": "atk_pct", "value": 0.18 },
+      "bonus_4pc": { "type": "stat", "stat": "crit_dmg", "value": 0.30 }
+    },
+    {
+      "id": "tidewrought_vigil",
+      "name": "Tidewrought Vigil",
+      "rarities": [4, 5],
+      "bonus_2pc": { "type": "stat", "stat": "hp_pct", "value": 0.20 },
+      "bonus_4pc": { "type": "special", "text": "After using an Elemental Skill, healing received is increased by 15% for 8s." }
+    },
+    {
+      "id": "quiet_orrery",
+      "name": "Quiet Orrery",
+      "rarities": [4, 5],
+      "bonus_2pc": { "type": "stat", "stat": "energy_recharge", "value": 0.20 },
+      "bonus_4pc": { "type": "stat", "stat": "elemental_mastery", "value": 80.0 }
+    },
+    {
+      "id": "bastion_of_grey_salt",
+      "name": "Bastion of Grey Salt",
+      "rarities": [4, 5],
+      "bonus_2pc": { "type": "stat", "stat": "def_pct", "value": 0.30 },
+      "bonus_4pc": { "type": "special", "text": "Taking damage grants a shield equal to 12% of Max HP for 6s. Once every 10s." }
+    },
+    {
+      "id": "hollow_lantern_rite",
+      "name": "Hollow Lantern Rite",
+      "rarities": [4, 5],
+      "bonus_2pc": { "type": "stat", "stat": "crit_rate", "value": 0.12 },
+      "bonus_4pc": { "type": "stat", "stat": "atk_pct", "value": 0.25 }
+    }
+  ]
+}
