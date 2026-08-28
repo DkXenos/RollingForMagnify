@@ -295,6 +295,95 @@ static func bottom_scrim(coverage: float = 0.5, to_alpha: float = 0.92) -> Textu
 	return tr
 
 
+## Cached radial glow, shared by the meteor cutscene and the element sigil.
+static var _glow_cache: Dictionary = {}
+
+static func glow_texture(tint: Color, px: int = 128, radius_scale: float = 1.0, intensity: float = 1.0) -> Texture2D:
+	var key := "%s|%d|%.3f|%.3f" % [tint.to_html(false), px, radius_scale, intensity]
+	if _glow_cache.has(key):
+		return _glow_cache[key]
+
+	var img := Image.create_empty(px, px, false, Image.FORMAT_RGBA8)
+	var centre := float(px) * 0.5
+	var radius: float = centre * radius_scale
+	for y in px:
+		for x in px:
+			var d: float = Vector2(float(x) - centre, float(y) - centre).length()
+			if d >= radius:
+				continue
+			# Quadratic falloff with a hot core.
+			var falloff: float = pow(1.0 - d / radius, 2.2) * intensity
+			var core: float = pow(clampf(1.0 - d / (radius * 0.34), 0.0, 1.0), 1.6)
+			var c: Color = tint.lerp(Color.WHITE, core)
+			img.set_pixel(x, y, Color(c.r, c.g, c.b, clampf(falloff, 0.0, 1.0)))
+
+	var tex := ImageTexture.create_from_image(img)
+	_glow_cache[key] = tex
+	return tex
+
+
+## The element (or weapon-type) sigil shown before the character is revealed.
+##
+## ART DROP-IN: assets/ui/element_{element}.png, assets/ui/weapon_{type}.png.
+## Without those this draws a glow with the category initial over it.
+static func element_sigil(item_id: String, px: int = 190) -> Control:
+	var element: String = Database.item_element(item_id)
+	var is_element: bool = element != ""
+	var category: String = element if is_element else Database.item_weapon_type(item_id)
+	var tint: Color = Database.element_color(element) if is_element else Database.rarity_color(Database.item_rarity(item_id))
+	var icon_name: String = ("element_" + element) if is_element else ("weapon_" + category)
+
+	var col := vbox(14)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+
+	var badge_holder := Control.new()
+	badge_holder.custom_minimum_size = Vector2(px, px)
+	badge_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(badge_holder)
+
+	var glow := TextureRect.new()
+	glow.texture = glow_texture(tint, 128)
+	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glow.stretch_mode = TextureRect.STRETCH_SCALE
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glow.set_anchors_preset(Control.PRESET_FULL_RECT)
+	badge_holder.add_child(glow)
+
+	var icon: Texture2D = Database.ui_icon(icon_name)
+	if icon != null:
+		var tr := TextureRect.new()
+		tr.texture = icon
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		badge_holder.add_child(tr)
+	else:
+		var initial := label(category.substr(0, 1).to_upper(), int(px * 0.44), Color.WHITE)
+		initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		initial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		initial.set_anchors_preset(Control.PRESET_FULL_RECT)
+		badge_holder.add_child(initial)
+
+	var name_label := over_art(category.to_upper(), 30, tint)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(name_label)
+
+	if is_element:
+		var wtype: String = Database.item_weapon_type(item_id)
+		if wtype != "":
+			var sub := over_art(wtype.to_upper(), 15, MUTED)
+			sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			col.add_child(sub)
+
+	var centre := CenterContainer.new()
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centre.add_child(col)
+	return centre
+
+
 ## Banner key art for the wish screen centre.
 ##
 ## ART DROP-IN: assets/banners/{banner_id}.png. Without it this falls back to

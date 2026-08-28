@@ -77,7 +77,7 @@ scripts/
 scenes/
   main.tscn                root, handles scene swapping
   wish_screen.tscn         banner wheel, key art, pity, 1-pull / 10-pull
-  pull_result.tscn         meteor cutscene -> splash reveals -> grid summary
+  pull_result.tscn         meteor -> element sigil -> splash -> grid summary
   inventory.tscn           characters / weapons / relics, Domain Run
   character_detail.tscn    equip/unequip relics, live stat totals
   history_screen.tscn
@@ -166,10 +166,34 @@ All optional, all keyed by the `id` you chose. PNG.
 Real splash art is cropped to fill without distortion; placeholders stretch. If a
 banner has no key art, the featured 5-star's splash is used instead.
 
-### The meteor cutscene
+### The reveal sequence
 
-One cutscene plays per wish batch, and its tier is the **best rarity in that
-batch** - so a 10-pull containing a 5-star gets the 5-star meteor.
+Every wish batch plays out in three beats:
+
+1. **Meteor cutscene**, once per batch. Its tier is the **best rarity in that
+   batch** - a 10-pull containing a 5-star gets the 5-star meteor.
+2. **Element sigil**, once per item. The element (or weapon type for weapons)
+   appears first and is held, so you know the flavour before you know who it is.
+3. **Splash art**, with the name, title, stars and category chips.
+
+**A click always advances exactly one beat**: skip the cutscene, then reveal the
+character, then move to the next item. 3-star and 4-star sigils flash past;
+5-star sigils are bigger, brighter and linger for about 1.35s. Any of them can be
+clicked through early - you are never forced to wait.
+
+All of that pacing lives in one table, `PACING` at the top of
+`scripts/ui/PullResultScreen.gd`:
+
+| key | what it controls |
+| --- | --- |
+| `sigil_in` / `sigil_hold` | how long the element sigil grows in, and how long it holds |
+| `scale_from` | how small the sigil starts before growing to full size |
+| `sigil_px` / `wash` | sigil size and how strong the rarity-coloured glow behind it is |
+| `splash_in` | how slowly the character splash fades in |
+
+Drop `assets/ui/element_{element}.png` in and it replaces the generated sigil.
+
+### The meteor cutscene
 
 Drop numbered frames into the matching folder and they are used verbatim, played
 in filename order:
@@ -184,6 +208,9 @@ Any of `.png`, `.webp`, `.jpg` works. An empty folder means the procedural
 placeholder plays instead, so all three tiers always work. Per-tier speed, travel
 time, trail length and flare live in `VARIANTS` at the top of
 `scripts/ui/MeteorCutscene.gd` - tune them freely, it is presentation only.
+
+`PullResultScreen` owns every click in the sequence and calls `skip()` on the
+cutscene, so nothing else needs to compete for the same input.
 
 ### Adding a weapon
 

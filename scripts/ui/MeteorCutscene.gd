@@ -37,6 +37,9 @@ var _done: bool = false
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# PullResultScreen owns every click in the wish sequence and calls skip()
+	# on us; competing for the same click here just makes the pick order matter.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build()
 	_play()
 
@@ -113,9 +116,9 @@ func _set_positions(head: Vector2) -> void:
 		_trail[i].position = head + back * float(i + 1)
 
 
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
-		_finish()
+## Cut the cutscene short and hand straight over to the reveals.
+func skip() -> void:
+	_finish()
 
 
 func _finish() -> void:
@@ -179,24 +182,4 @@ func _placeholder_frames(tint: Color) -> Array[Texture2D]:
 
 
 func _glow_texture(tint: Color, radius_scale: float = 1.0, intensity: float = 1.0) -> Texture2D:
-	var key := "%s|%.3f|%.3f" % [tint.to_html(false), radius_scale, intensity]
-	if _frames_cache.has(key):
-		return _frames_cache[key]
-
-	var img := Image.create_empty(FRAME_SIZE, FRAME_SIZE, false, Image.FORMAT_RGBA8)
-	var centre := float(FRAME_SIZE) * 0.5
-	var radius: float = centre * radius_scale
-	for y in FRAME_SIZE:
-		for x in FRAME_SIZE:
-			var d: float = Vector2(float(x) - centre, float(y) - centre).length()
-			if d >= radius:
-				continue
-			# Quadratic falloff with a hot white core.
-			var falloff: float = pow(1.0 - d / radius, 2.2) * intensity
-			var core: float = pow(clampf(1.0 - d / (radius * 0.34), 0.0, 1.0), 1.6)
-			var c: Color = tint.lerp(Color.WHITE, core)
-			img.set_pixel(x, y, Color(c.r, c.g, c.b, clampf(falloff, 0.0, 1.0)))
-
-	var tex := ImageTexture.create_from_image(img)
-	_frames_cache[key] = tex
-	return tex
+	return UITheme.glow_texture(tint, FRAME_SIZE, radius_scale, intensity)
