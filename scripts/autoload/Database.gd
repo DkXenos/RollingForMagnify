@@ -307,12 +307,18 @@ func bonus_text(bonus: Dictionary) -> String:
 ## Real texture if assets/<subdir>/<id>.png exists, else a deterministic
 ## placeholder gradient seeded by hashing the id.
 func item_texture(id: String, subdir: String = "characters") -> Texture2D:
+	var real: Texture2D = real_item_texture(id, subdir)
+	return real if real != null else placeholder_texture(id)
+
+
+## The artist-supplied icon, or null when that slot is still empty.
+func real_item_texture(id: String, subdir: String = "characters") -> Texture2D:
 	var path: String = "res://assets/%s/%s.png" % [subdir, id]
 	if ResourceLoader.exists(path):
 		var tex: Variant = ResourceLoader.load(path)
 		if tex is Texture2D:
 			return tex
-	return placeholder_texture(id)
+	return null
 
 
 ## Full-bleed splash art for the reveal screen. Drop assets/splash/{id}.png to

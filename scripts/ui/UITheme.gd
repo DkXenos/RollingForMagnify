@@ -108,12 +108,26 @@ static func item_portrait(item_id: String, px: int, subdir: String = "characters
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	frame.add_child(stack)
 
-	var tex := TextureRect.new()
-	tex.texture = Database.item_texture(item_id, subdir)
-	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tex.stretch_mode = TextureRect.STRETCH_SCALE
-	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
-	stack.add_child(tex)
+	# The gradient is always the ground, so transparent icons sit on something.
+	var ground := TextureRect.new()
+	ground.texture = Database.placeholder_texture(item_id)
+	ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ground.stretch_mode = TextureRect.STRETCH_SCALE
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ground.set_anchors_preset(Control.PRESET_FULL_RECT)
+	stack.add_child(ground)
+
+	# Real art is fitted inside rather than stretched, so an icon that is not
+	# perfectly square is never distorted.
+	var real: Texture2D = Database.real_item_texture(item_id, subdir)
+	if real != null:
+		var art := TextureRect.new()
+		art.texture = real
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art.set_anchors_preset(Control.PRESET_FULL_RECT)
+		stack.add_child(art)
 
 	# Below ~64px there is no room for a legible caption, so the tile is just the
 	# gradient and its rarity border.
@@ -226,30 +240,40 @@ static func item_badges(item_id: String) -> Control:
 	return row
 
 
-## Full-bleed splash art that fills its parent while keeping aspect.
+## The reveal backdrop for one item.
 ##
-## ART DROP-IN: assets/splash/{item_id}.png. Until that file exists this draws
-## an element-tinted gradient with the item name as a large translucent
-## wordmark, so the screen reads as finished rather than blank.
+## The element-tinted gradient is always the ground. Real art is then drawn on
+## top scaled to FIT INSIDE the frame, so a square or portrait character is shown
+## whole rather than cropped through the middle - the reveal frame is landscape
+## (about 1.96:1) and character art almost never is. Any aspect ratio is safe.
+##
+## ART DROP-IN: assets/splash/{item_id}.png. Until that exists the item name is
+## drawn as a large translucent wordmark instead, so the screen still reads as
+## finished.
 static func splash(item_id: String) -> Control:
 	var root := Control.new()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	var has_art: bool = Database.has_splash_art(item_id)
+	# Ground: a plain gradient, so it stretches without any aspect to preserve.
+	var backdrop := TextureRect.new()
+	backdrop.texture = Database.placeholder_splash(item_id)
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(backdrop)
 
-	var tr := TextureRect.new()
-	tr.texture = Database.splash_texture(item_id)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	# Real art is cropped to fill so it is never distorted. The placeholder is a
-	# plain gradient with no aspect worth preserving, and cropping a tall
-	# gradient into a wide frame would hide the dark base the caption sits on.
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if has_art else TextureRect.STRETCH_SCALE
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(tr)
-
-	if not has_art:
+	var art: Texture2D = Database.real_splash(item_id)
+	if art != null:
+		var tr := TextureRect.new()
+		tr.texture = art
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		root.add_child(tr)
+	else:
 		root.add_child(_wordmark(item_id))
 	return root
 

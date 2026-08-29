@@ -154,17 +154,27 @@ neutral grey chip, and everything else keeps working.
 
 All optional, all keyed by the `id` you chose. PNG.
 
-| file | where it shows up | shape |
-| --- | --- | --- |
-| `assets/characters/{id}.png` | portrait tiles on the wish screen, inventory, summary grid | square |
-| `assets/splash/{id}.png` | full-screen reveal after the cutscene | tall, ~2:3 |
-| `assets/relics/{id}.png` | weapon and relic icons | square |
-| `assets/banners/{banner_id}.png` | wish screen key art behind everything | wide, ~16:9 |
-| `assets/ui/element_{element}.png` | icon inside the element chip | small square |
-| `assets/ui/weapon_{type}.png` | icon inside the weapon chip | small square |
+| file | where it shows up | best shape | recommended |
+| --- | --- | --- | --- |
+| `assets/characters/{id}.png` | portrait tiles on the wish screen, inventory, summary grid | square | 256 x 256 |
+| `assets/splash/{id}.png` | full-screen reveal after the element sigil | square or portrait | 1200 x 1200 |
+| `assets/relics/{id}.png` | weapon and relic icons | square | 256 x 256 |
+| `assets/banners/{banner_id}.png` | wish screen key art behind everything | wide, 2:1 | 1920 x 1080 |
+| `assets/ui/element_{element}.png` | element chip, and the big reveal sigil | square, transparent | 256 x 256 |
+| `assets/ui/weapon_{type}.png` | weapon chip, and the sigil for weapons | square, transparent | 256 x 256 |
 
-Real splash art is cropped to fill without distortion; placeholders stretch. If a
-banner has no key art, the featured 5-star's splash is used instead.
+**Aspect ratio is forgiving.** Portraits, icons and splash art are all *fitted
+inside* their frame over the generated gradient, so nothing is ever stretched or
+cropped - an image with the wrong ratio just leaves a little gradient showing at
+the edges. Only banner key art is cropped to fill, because it is a background.
+
+The reveal frame is landscape (about 1256 x 641), so a square or portrait splash
+is scaled to the frame height and centred - the whole character stays visible.
+
+If a banner has no key art of its own, the featured 5-star's splash is used.
+
+**`assets/incoming/`** is a scratch folder. Drop files there with descriptive
+names and sort them into the folders above; nothing loads from it.
 
 ### The reveal sequence
 
