@@ -88,7 +88,7 @@ func _load_data() -> Dictionary:
 	var std4_char: Array[String] = []
 	var std5_weapon: Array[String] = []
 	var std4_weapon: Array[String] = []
-	var r3_weapon: Array[String] = []
+	var r3: Array[String] = []
 	var item_kind: Dictionary = {}
 
 	for c in chars["characters"]:
@@ -99,12 +99,14 @@ func _load_data() -> Dictionary:
 			std5_char.append(String(c["id"]))
 		elif int(c["rarity"]) == 4:
 			std4_char.append(String(c["id"]))
+		elif int(c["rarity"]) == 3:
+			r3.append(String(c["id"]))
 
 	for w in weaps["weapons"]:
 		item_kind[String(w["id"])] = "weapon"
 		var r := int(w["rarity"])
 		if r == 3:
-			r3_weapon.append(String(w["id"]))
+			r3.append(String(w["id"]))
 		elif bool(w.get("standard_pool", true)):
 			if r == 5:
 				std5_weapon.append(String(w["id"]))
@@ -128,7 +130,7 @@ func _load_data() -> Dictionary:
 		"pools": {
 			"std5_char": std5_char, "std4_char": std4_char,
 			"std5_weapon": std5_weapon, "std4_weapon": std4_weapon,
-			"r3_weapon": r3_weapon, "item_kind": item_kind,
+			"r3": r3, "item_kind": item_kind,
 		},
 	}
 

@@ -20,7 +20,7 @@ extends Node
 ##   pools                   : Dictionary  injected id pools, see below
 ##
 ## `pools` shape:
-##   std5_char, std4_char, std5_weapon, std4_weapon, r3_weapon : Array[String]
+##   std5_char, std4_char, std5_weapon, std4_weapon, r3 : Array[String]
 ##   item_kind : Dictionary  item_id -> "character" | "weapon"
 
 const CONSTELLATION_MAX := 6
@@ -121,8 +121,8 @@ func _pull_one(banner: BannerDef, s: Dictionary, rng: RandomNumberGenerator, sna
 		s["pity4"] = 0
 	else:
 		res.rarity = 3
-		res.item_id = _pick(_pool(s, "r3_weapon"), rng)
-		res.item_kind = "weapon"
+		res.item_id = _pick(_pool(s, "r3"), rng)
+		res.item_kind = _kind_of(s, res.item_id)
 
 	_apply_dupe(s, res)
 	res.fate_points_after = int(s["fate_points"])
@@ -140,8 +140,8 @@ func _choose_5star(banner: BannerDef, s: Dictionary, rng: RandomNumberGenerator,
 	if banner.type == "character" and bool(banner.r("uses_5050", false)) and not banner.featured_5star.is_empty():
 		_choose_5star_character_banner(banner, s, rng, res)
 		return
-	# Standard banner: no 50/50, no featured. Characters and weapons share the pool.
-	var pool: Array = _pool(s, "std5_char") + _pool(s, "std5_weapon")
+	# Standard banner: no 50/50, no featured. Which kinds appear is data-driven.
+	var pool: Array = _kind_pool(banner, s, "five_star_kinds", "std5_char", "std5_weapon")
 	res.item_id = _pick(pool, rng)
 	res.item_kind = _kind_of(s, res.item_id)
 	res.won_5050 = -1
@@ -220,7 +220,7 @@ func _choose_5star_weapon_banner(banner: BannerDef, s: Dictionary, rng: RandomNu
 func _choose_4star(banner: BannerDef, s: Dictionary, rng: RandomNumberGenerator, res: PullResult) -> void:
 	var featured_chance: float = float(banner.r("featured4_chance", 0.0))
 	if banner.featured_4star.is_empty() or featured_chance <= 0.0:
-		var pool: Array = _pool(s, "std4_char") + _pool(s, "std4_weapon")
+		var pool: Array = _kind_pool(banner, s, "four_star_kinds", "std4_char", "std4_weapon")
 		res.item_id = _pick(pool, rng)
 		res.item_kind = _kind_of(s, res.item_id)
 		return
@@ -238,7 +238,7 @@ func _choose_4star(banner: BannerDef, s: Dictionary, rng: RandomNumberGenerator,
 		res.was_featured = true
 		s["guaranteed_4star"] = false
 	else:
-		var std: Array = _pool(s, "std4_char") + _pool(s, "std4_weapon")
+		var std: Array = _kind_pool(banner, s, "four_star_kinds", "std4_char", "std4_weapon")
 		res.item_id = _pick(std, rng)
 		res.item_kind = _kind_of(s, res.item_id)
 		res.was_featured = false
@@ -283,6 +283,21 @@ func _apply_dupe(s: Dictionary, res: PullResult) -> void:
 
 
 # ---------------------------------------------------------------- helpers
+
+## The non-featured pool for a rarity, filtered by the banner type's configured
+## kinds. Set "four_star_kinds": ["weapon"] to make a banner's filler 4-stars
+## weapons only, for example. Falls back to both kinds if misconfigured.
+func _kind_pool(banner: BannerDef, s: Dictionary, config_key: String, char_key: String, weapon_key: String) -> Array:
+	var kinds: Array = banner.r(config_key, ["character", "weapon"])
+	var out: Array = []
+	if kinds.has("character"):
+		out += _pool(s, char_key)
+	if kinds.has("weapon"):
+		out += _pool(s, weapon_key)
+	if out.is_empty():
+		out = _pool(s, char_key) + _pool(s, weapon_key)
+	return out
+
 
 func _pool(s: Dictionary, key: String) -> Array:
 	var pools: Dictionary = s.get("pools", {})

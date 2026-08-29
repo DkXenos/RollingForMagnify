@@ -135,7 +135,7 @@ func _build_pools() -> void:
 	var std4_char: Array[String] = []
 	var std5_weapon: Array[String] = []
 	var std4_weapon: Array[String] = []
-	var r3_weapon: Array[String] = []
+	var r3: Array[String] = []
 	var item_kind: Dictionary = {}
 
 	for id in characters:
@@ -147,12 +147,14 @@ func _build_pools() -> void:
 			std5_char.append(id)
 		elif c.rarity == 4:
 			std4_char.append(id)
+		elif c.rarity == 3:
+			r3.append(id)
 
 	for id in weapons:
 		var w: WeaponDef = weapons[id]
 		item_kind[id] = "weapon"
 		if w.rarity == 3:
-			r3_weapon.append(id)
+			r3.append(id)
 			continue
 		if not w.standard_pool:
 			continue
@@ -165,19 +167,19 @@ func _build_pools() -> void:
 	std4_char.sort()
 	std5_weapon.sort()
 	std4_weapon.sort()
-	r3_weapon.sort()
+	r3.sort()
 
 	if std5_char.is_empty():
 		load_errors.append("standard 5-star character pool is empty")
-	if r3_weapon.is_empty():
-		load_errors.append("3-star weapon pool is empty")
+	if r3.is_empty():
+		load_errors.append("3-star pool is empty")
 
 	pools = {
 		"std5_char": std5_char,
 		"std4_char": std4_char,
 		"std5_weapon": std5_weapon,
 		"std4_weapon": std4_weapon,
-		"r3_weapon": r3_weapon,
+		"r3": r3,
 		"item_kind": item_kind,
 	}
 

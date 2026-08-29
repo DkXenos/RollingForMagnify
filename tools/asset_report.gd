@@ -27,9 +27,12 @@ func _initialize() -> void:
 	for c in chars:
 		_check("assets/characters/%s.png" % c["id"], String(c["name"]))
 
-	_section("Character splash art     assets/splash/{id}.png")
+	# Every pulled item gets a splash reveal, weapons included.
+	_section("Splash art               assets/splash/{id}.png")
 	for c in chars:
 		_check("assets/splash/%s.png" % c["id"], String(c["name"]))
+	for w in weapons:
+		_check("assets/splash/%s.png" % w["id"], String(w["name"]))
 
 	_section("Weapon icons             assets/relics/{id}.png")
 	for w in weapons:

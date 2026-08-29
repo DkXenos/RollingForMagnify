@@ -13,7 +13,14 @@
       "featured5_chance": 0.5,
       "featured4_chance": 0.5,
       "uses_5050": true,
-      "uses_epitomized": false
+      "uses_epitomized": false,
+      "five_star_kinds": [
+        "character"
+      ],
+      "four_star_kinds": [
+        "character",
+        "weapon"
+      ]
     },
     "weapon": {
       "currency": "intertwined_fate",
@@ -29,7 +36,14 @@
       "featured4_chance": 0.5,
       "uses_5050": false,
       "uses_epitomized": true,
-      "fate_points_needed": 1
+      "fate_points_needed": 1,
+      "five_star_kinds": [
+        "weapon"
+      ],
+      "four_star_kinds": [
+        "character",
+        "weapon"
+      ]
     },
     "standard": {
       "currency": "acquaint_fate",
@@ -44,31 +58,59 @@
       "featured5_chance": 0.0,
       "featured4_chance": 0.0,
       "uses_5050": false,
-      "uses_epitomized": false
+      "uses_epitomized": false,
+      "five_star_kinds": [
+        "character",
+        "weapon"
+      ],
+      "four_star_kinds": [
+        "character",
+        "weapon"
+      ]
     }
   },
-
   "banners": [
     {
       "id": "char_event_1",
       "name": "Tide of Quiet Bells",
       "type": "character",
-      "featured_5star": ["sorrelune"],
-      "featured_4star": ["pellith", "brimwick", "salvane"]
+      "featured_5star": [
+        "sorrelune"
+      ],
+      "featured_4star": [
+        "pellith",
+        "brimwick",
+        "salvane"
+      ]
     },
     {
       "id": "char_event_2",
       "name": "Ashes Held in Trust",
       "type": "character",
-      "featured_5star": ["marrowyn"],
-      "featured_4star": ["iskander", "haldrune", "quillara"]
+      "featured_5star": [
+        "marrowyn"
+      ],
+      "featured_4star": [
+        "iskander",
+        "haldrune",
+        "quillara"
+      ]
     },
     {
       "id": "weapon_event_1",
       "name": "Epitome of the Sable Hour",
       "type": "weapon",
-      "featured_5star": ["wq_sablevow", "wq_gravebloom"],
-      "featured_4star": ["wr_brookedge", "wr_reedspine", "wr_longmourn", "wr_softknell", "wr_dunmarch"]
+      "featured_5star": [
+        "wq_sablevow",
+        "wq_gravebloom"
+      ],
+      "featured_4star": [
+        "wr_brookedge",
+        "wr_reedspine",
+        "wr_longmourn",
+        "wr_softknell",
+        "wr_dunmarch"
+      ]
     },
     {
       "id": "standard_1",

@@ -155,18 +155,26 @@ static func _star_glyphs(rarity: int) -> Array:
 
 ## Element / weapon-type chip. Uses assets/ui/{icon_name}.png when present,
 ## otherwise draws a generated coloured dot so the layout is never empty.
-static func badge(text: String, color: Color, icon_name: String = "") -> Control:
+##
+## `prominent` chips are the item's defining trait - the element for a character,
+## the weapon type for a weapon. Everything else is drawn as a quiet secondary.
+static func badge(text: String, color: Color, icon_name: String = "", prominent: bool = true) -> Control:
+	var font_size: int = 15 if prominent else 12
+	var icon_px: int = 20 if prominent else 14
+	var pad: int = 12 if prominent else 8
+
 	var chip := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0, 0, 0, 0.45)
-	sb.set_border_width_all(1)
-	sb.border_color = color
+	sb.bg_color = Color(0, 0, 0, 0.55 if prominent else 0.35)
+	sb.set_border_width_all(2 if prominent else 1)
+	sb.border_color = color if prominent else Color(color.r, color.g, color.b, 0.5)
 	sb.set_corner_radius_all(14)
-	sb.content_margin_left = 10
-	sb.content_margin_right = 12
-	sb.content_margin_top = 4
-	sb.content_margin_bottom = 4
+	sb.content_margin_left = pad
+	sb.content_margin_right = pad + 2
+	sb.content_margin_top = 4 if prominent else 2
+	sb.content_margin_bottom = 4 if prominent else 2
 	chip.add_theme_stylebox_override("panel", sb)
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 	var row := hbox(6)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -176,15 +184,14 @@ static func badge(text: String, color: Color, icon_name: String = "") -> Control
 	if icon != null:
 		var tr := TextureRect.new()
 		tr.texture = icon
-		tr.custom_minimum_size = Vector2(18, 18)
+		tr.custom_minimum_size = Vector2(icon_px, icon_px)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(tr)
 	else:
-		var dot := _dot(color, 12)
-		row.add_child(dot)
+		row.add_child(_dot(color, icon_px - 4))
 
-	row.add_child(label(text, 13, color))
+	row.add_child(label(text, font_size, color))
 	return chip
 
 
@@ -196,16 +203,26 @@ static func _dot(color: Color, px: int) -> Control:
 	return c
 
 
-## Element + weapon-type chips for one item, ready to drop into a row.
+## Category chips for one item.
+##
+## A CHARACTER leads with its element (coloured, prominent) and carries its
+## weapon type as a quiet secondary chip.
+## A WEAPON has no element at all - its weapon type IS its identity, so that
+## chip is the prominent one, tinted by rarity.
 static func item_badges(item_id: String) -> Control:
 	var row := hbox(8)
 	var element: String = Database.item_element(item_id)
+	var wtype: String = Database.item_weapon_type(item_id)
+
 	if element != "":
 		row.add_child(badge(element.capitalize(), Database.element_color(element),
-			"element_" + element))
-	var wtype: String = Database.item_weapon_type(item_id)
-	if wtype != "":
-		row.add_child(badge(wtype.capitalize(), MUTED, "weapon_" + wtype))
+			"element_" + element, true))
+		if wtype != "":
+			row.add_child(badge(wtype.capitalize(), MUTED, "weapon_" + wtype, false))
+	elif wtype != "":
+		row.add_child(badge(wtype.capitalize(),
+			Database.rarity_color(Database.item_rarity(item_id)),
+			"weapon_" + wtype, true))
 	return row
 
 

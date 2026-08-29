@@ -231,6 +231,55 @@ One object in the `sets` array of `data/relic_sets.json`: `id`, `name`,
 Only `"stat"` bonuses apply mechanically. `"special"` ones display their text and
 do nothing - that is deliberate, so you can write flavour without implementing it.
 
+### Characters vs weapons
+
+They are different kinds of thing and the UI keeps them apart:
+
+|  | element | weapon type | shown as |
+| --- | --- | --- | --- |
+| **character** | yes | yes | element is the highlight - big coloured sigil, prominent chip. Weapon type is a small secondary chip. |
+| **weapon** | none | yes | weapon type IS the identity - it gets the big sigil and the prominent chip, tinted by rarity. |
+
+A weapon never has an `element` field. If you add one it is ignored.
+
+### Banner kinds
+
+There are three banner types and you can have any number of each:
+
+- **character** - 5-star is always a character, with the 50/50 and Capturing Radiance
+- **weapon** - 5-star is always a weapon, with the Epitomized Path and Fate Points
+- **standard** - no featured items, no 50/50, mixes characters and weapons
+
+What each type actually hands you, over 60,000 pulls of the seeded data:
+
+| banner | 5-star | 4-star | 3-star |
+| --- | --- | --- | --- |
+| character | 100% characters | 86% characters | 100% weapons |
+| weapon | 100% weapons | 79% weapons | 100% weapons |
+| standard | ~48% characters | ~60% characters | 100% weapons |
+
+**3-stars are ~85% of all pulls and are all weapons**, which is why a character
+banner still shows you a lot of weapons. That matches the real thing, but if you
+would rather not, it is a data change, not a code change - see below.
+
+### Controlling which kinds a banner gives
+
+Two keys per banner type in `data/banners.json`:
+
+```json
+"five_star_kinds": ["character"],
+"four_star_kinds": ["character", "weapon"]
+```
+
+They filter the **non-featured** pool only - featured items are always exactly
+what you listed. To make a weapon banner hand out nothing but weapons, set its
+`four_star_kinds` to `["weapon"]`. To stop 3-star weapons appearing at all, give
+some characters `"rarity": 3` - the 3-star pool is built from both kinds, it just
+happens to contain only weapons in the seeded data.
+
+Featured 4-stars on the weapon banner are all weapons because that is what is
+listed in `featured_4star`, not because of any rule in the code.
+
 ### Adding a banner
 
 One object in the `banners` array of `data/banners.json`:
